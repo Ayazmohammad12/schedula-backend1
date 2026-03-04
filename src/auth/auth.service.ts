@@ -11,15 +11,20 @@ export class AuthService {
   ) {}
 
   async signup(email: string, password: string) {
-    const hash = await bcrypt.hash(password, 10);
+  const hash = await bcrypt.hash(password, 10);
 
-    return this.prisma.user.create({
-      data: {
-        email,
-        password: hash,
-      },
-    });
-  }
+  return this.prisma.user.create({
+    data: {
+      email,
+      password: hash
+    },
+    select: {
+      id: true,
+      email: true,
+      role: true
+    }
+  });
+}
 
  async signin(email: string, password: string) {
   const user = await this.prisma.user.findUnique({
@@ -42,9 +47,10 @@ export class AuthService {
   }
 
   const accessToken = this.jwtService.sign({
-    userId: user.id,
-    email: user.email,
-  });
+  userId: user.id,
+  email: user.email,
+  role: user.role
+});
 
   const refreshToken = this.jwtService.sign(
     { userId: user.id },
@@ -59,16 +65,31 @@ export class AuthService {
   return { accessToken, refreshToken };
 }
 async onboardPatient(userId: number) {
-  return this.prisma.user.update({
+  const user = await this.prisma.user.update({
     where: { id: userId },
-    data: { role: 'PATIENT' },
+    data: { role: 'PATIENT' }
   });
-}
 
-async onboardDoctor(userId: number) {
-  return this.prisma.user.update({
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role
+  };
+}
+async onboardDoctor(userId: number, specialization: string) {
+  const user = await this.prisma.user.update({
     where: { id: userId },
-    data: { role: 'DOCTOR' },
+    data: {
+      role: 'DOCTOR',
+      specialization: specialization
+    }
   });
+
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    specialization: user.specialization
+  };
 }
 }

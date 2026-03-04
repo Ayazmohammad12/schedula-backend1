@@ -1,7 +1,9 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { UseGuards, Get, Request } from '@nestjs/common';
+import { UseGuards, Get, Request,Req } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+
+
 
 @Controller('auth')
 export class AuthController {
@@ -22,13 +24,27 @@ onboardPatient(@Body() body: { userId: number }) {
 }
 
 @Post('onboard/doctor')
-onboardDoctor(@Body() body: { userId: number }) {
-  return this.authService.onboardDoctor(body.userId);
+onboardDoctor(
+  @Body() body: { userId: number; specialization: string },
+) {
+  return this.authService.onboardDoctor(
+    body.userId,
+    body.specialization,
+  );
 }
 
 @UseGuards(AuthGuard('jwt'))
 @Get('profile')
 getProfile(@Request() req) {
+  return req.user;
+}
+@Get('google')
+@UseGuards(AuthGuard('google'))
+async googleAuth() {}
+
+@Get('google/callback')
+@UseGuards(AuthGuard('google'))
+async googleAuthRedirect(@Req() req) {
   return req.user;
 }
 }

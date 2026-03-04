@@ -14,6 +14,7 @@ model User {
   role         Role?
   provider     Provider @default(LOCAL)
   refreshToken String?
+  specialization String?
   createdAt    DateTime @default(now())
 }
 
